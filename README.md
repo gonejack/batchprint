@@ -15,6 +15,16 @@
   <img src="https://img.shields.io/badge/Universal-Intel%20%7C%20Apple%20Silicon-blue?style=flat-square" alt="Universal: Intel and Apple Silicon">
 </p>
 
+## Screenshots
+
+<div align="center">
+
+| Main window | Confirmation sheet |
+|:---:|:---:|
+| <a href="Screenshots/main-window.png"><img src="Screenshots/main-window.png" width="300" alt="BatchPrint main window with the drop area for adding files"></a> | <a href="Screenshots/confirmation.png"><img src="Screenshots/confirmation.png" width="300" alt="BatchPrint confirmation sheet showing the printer, print mode, color mode, paper size, and a summary of the files"></a> |
+
+</div>
+
 ## Features
 
 - Drag and drop multiple files, or click to choose them; unsupported or unreadable files are filtered out with a notice
