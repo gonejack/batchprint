@@ -32,7 +32,7 @@ struct ContentView: View {
 
                 SettingsCard(model: model)
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 16)
 
                 FooterView(model: model)
             }
@@ -40,7 +40,8 @@ struct ContentView: View {
             .padding(.top, 30)
             .padding(.bottom, 16)
         }
-        .frame(minWidth: 800, minHeight: 520)
+        // SwiftUI adds the title bar to this content minimum (568 + 32 = 600 pt).
+        .frame(minWidth: 800, minHeight: 568)
         .tint(AppTheme.accentText)
         .overlay(alignment: .top) {
             if let toast = model.toast {
@@ -174,10 +175,6 @@ private struct DropAreaView: View {
             : L10n.text("Keep Dropping More Files")
     }
 
-    private var dropAreaHeight: CGFloat {
-        model.files.isEmpty ? 270 : 110
-    }
-
     var body: some View {
         VStack(spacing: 8) {
             ZStack {
@@ -210,7 +207,7 @@ private struct DropAreaView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: 360)
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .background {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -246,7 +243,6 @@ private struct DropAreaView: View {
             radius: isDropTargeted ? 20 : 12,
             y: 6
         )
-        .frame(height: dropAreaHeight)
         .scaleEffect(isDropTargeted ? 1.008 : 1)
         .animation(.easeOut(duration: 0.18), value: isDropTargeted)
         .animation(.easeOut(duration: 0.18), value: hoverState.isHovering)

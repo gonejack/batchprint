@@ -12,7 +12,7 @@ struct BatchPrintApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
-        .defaultSize(width: 840, height: 540)
+        .defaultSize(width: 840, height: 648)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Add Files…") {
@@ -41,7 +41,7 @@ struct BatchPrintApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hasClearedInitialFocus = false
-    private let compactWindowSize = NSSize(width: 840, height: 540)
+    private let compactWindowSize = NSSize(width: 840, height: 648)
     private let compactWindowSizeKey = "com.youi.batchprint.compactWindowSizeApplied"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -56,7 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
             window.title = L10n.text("BatchPrint")
-            window.minSize = NSSize(width: 800, height: 520)
 
             // Existing installs restore the old, much larger window frame.
             // Apply the compact size once; later launches keep user resizing.
