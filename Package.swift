@@ -13,6 +13,10 @@ let package = Package(
         .executableTarget(
             name: "BatchPrint",
             path: "Sources/BatchPrint"
+        ),
+        .testTarget(
+            name: "BatchPrintTests",
+            dependencies: ["BatchPrint"]
         )
     ]
 )

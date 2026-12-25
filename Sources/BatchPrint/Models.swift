@@ -39,6 +39,41 @@ enum DuplexOption: String, CaseIterable, Identifiable {
     }
 }
 
+enum OrientationOption: String, CaseIterable, Identifiable {
+    case portrait
+    case landscape
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .portrait: return L10n.text("Portrait")
+        case .landscape: return L10n.text("Landscape")
+        }
+    }
+
+    var longTitle: String {
+        switch self {
+        case .portrait: return L10n.text("Portrait")
+        case .landscape: return L10n.text("Landscape")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .portrait: return "rectangle.portrait"
+        case .landscape: return "rectangle.landscape"
+        }
+    }
+
+    var cupsValue: String {
+        switch self {
+        case .portrait: return "3"
+        case .landscape: return "4"
+        }
+    }
+}
+
 enum PrintColorMode: String, CaseIterable, Identifiable {
     case color
     case grayscale
@@ -156,8 +191,18 @@ struct PrintConfiguration {
     /// Friendly name used in status messages and the confirmation sheet.
     let printerDisplayName: String
     let duplex: DuplexOption
+    let orientation: OrientationOption
     let colorMode: PrintColorMode
     let paper: PaperOption
+
+    /// Page dimensions used when generating the merged PDF. Landscape swaps
+    /// the paper's width and height so content fills the rotated page.
+    var pageSize: CGSize {
+        let size = paper.size
+        return orientation == .landscape
+            ? CGSize(width: size.height, height: size.width)
+            : size
+    }
 }
 
 // MARK: - Files

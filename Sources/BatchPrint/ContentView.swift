@@ -40,7 +40,7 @@ struct ContentView: View {
             .padding(.top, 30)
             .padding(.bottom, 16)
         }
-        .frame(minWidth: 660, minHeight: 520)
+        .frame(minWidth: 800, minHeight: 520)
         .tint(AppTheme.accentText)
         .overlay(alignment: .top) {
             if let toast = model.toast {
@@ -440,6 +440,18 @@ private struct SettingsCard: View {
                 .help("Duplex printing requires a printer that supports automatic duplex.")
             }
             .frame(width: 140)
+
+            VStack(alignment: .leading, spacing: 6) {
+                SettingLabel(title: L10n.text("Orientation"))
+                SegmentedControl(
+                    options: OrientationOption.allCases,
+                    selection: $model.orientation,
+                    title: { $0.title },
+                    symbol: { $0.symbolName }
+                )
+                .help("Landscape rotates each page 90° when printing.")
+            }
+            .frame(width: 128)
 
             VStack(alignment: .leading, spacing: 6) {
                 SettingLabel(title: L10n.text("Color"))

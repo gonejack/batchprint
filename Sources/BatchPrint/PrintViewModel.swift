@@ -19,6 +19,7 @@ final class PrintViewModel: ObservableObject {
 
     // Options
     @Published var duplex: DuplexOption = .simplex
+    @Published var orientation: OrientationOption = .portrait
     @Published var colorMode: PrintColorMode = .color
     @Published var paper: PaperOption = .a4
 
@@ -80,6 +81,9 @@ final class PrintViewModel: ObservableObject {
         if duplex == .duplex {
             parts.append(L10n.text("Duplex"))
         }
+        if orientation == .landscape {
+            parts.append(L10n.text("Landscape"))
+        }
         if colorMode == .grayscale {
             parts.append(L10n.text("Black & White"))
         }
@@ -100,6 +104,7 @@ final class PrintViewModel: ObservableObject {
             printerName: selectedPrinterName,
             printerDisplayName: displayName(for: selectedPrinterName),
             duplex: duplex,
+            orientation: orientation,
             colorMode: colorMode,
             paper: paper
         )

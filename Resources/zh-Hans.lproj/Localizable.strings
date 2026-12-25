@@ -24,6 +24,10 @@
 "Black & White" = "黑白";
 "Black & White (Grayscale)" = "黑白（灰度）";
 "Duplex" = "双面";
+"Portrait" = "纵向";
+"Landscape" = "横向";
+"Orientation" = "方向";
+"Landscape rotates each page 90° when printing." = "横向打印时每页会旋转 90°。";
 "Print Mode" = "打印方式";
 "Paper" = "纸张";
 "Printer" = "打印机";

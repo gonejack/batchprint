@@ -68,7 +68,7 @@ enum PrintService {
         let outputURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("BatchPrint-\(UUID().uuidString).pdf")
 
-        var mediaBox = CGRect(origin: .zero, size: configuration.paper.size)
+        var mediaBox = CGRect(origin: .zero, size: configuration.pageSize)
         let metadata: [CFString: Any] = [
             kCGPDFContextCreator: L10n.text("BatchPrint"),
             kCGPDFContextTitle: L10n.text("BatchPrint")
@@ -159,8 +159,8 @@ enum PrintService {
 
         for index in 0..<document.pageCount {
             guard let page = document.page(at: index) else { continue }
-            beginPage(context: context, paperSize: configuration.paper.size)
-            draw(page: page, context: context, paperSize: configuration.paper.size)
+            beginPage(context: context, paperSize: configuration.pageSize)
+            draw(page: page, context: context, paperSize: configuration.pageSize)
             context.endPDFPage()
         }
 
@@ -190,9 +190,9 @@ enum PrintService {
             throw PrintServiceError.cannotDecodeImage(name)
         }
 
-        beginPage(context: context, paperSize: configuration.paper.size)
+        beginPage(context: context, paperSize: configuration.pageSize)
 
-        let paperRect = CGRect(origin: .zero, size: configuration.paper.size)
+        let paperRect = CGRect(origin: .zero, size: configuration.pageSize)
         let margin: CGFloat = 36
         let contentRect = paperRect.insetBy(dx: margin, dy: margin)
         let imageSize = CGSize(width: image.width, height: image.height)
@@ -217,7 +217,7 @@ enum PrintService {
             throw PrintServiceError.emptyDocument(file.name)
         }
 
-        let paperRect = CGRect(origin: .zero, size: configuration.paper.size)
+        let paperRect = CGRect(origin: .zero, size: configuration.pageSize)
         let contentRect = paperRect.insetBy(dx: 54, dy: 54)
         let framesetter = CTFramesetterCreateWithAttributedString(
             attributedText as CFAttributedString
@@ -227,7 +227,7 @@ enum PrintService {
         var pageCount = 0
 
         while location < attributedText.length {
-            beginPage(context: context, paperSize: configuration.paper.size)
+            beginPage(context: context, paperSize: configuration.pageSize)
 
             let path = CGPath(rect: contentRect, transform: nil)
             let frame = CTFramesetterCreateFrame(
@@ -380,15 +380,26 @@ enum PrintService {
         process.executableURL = lpExecutableURL
 
         let jobName = L10n.format("BatchPrint · %lld Files", fileCount)
-        process.arguments = [
+        var arguments = [
             "-d", configuration.printerName,
             "-n", "1",
             "-o", "media=\(configuration.paper.cupsMedia)",
             "-o", "sides=\(configuration.duplex.cupsValue)",
             "-o", "print-color-mode=\(configuration.colorMode.cupsValue)",
-            "-o", "job-name=\(jobName)",
-            job.fileURL.path
+            "-o", "job-name=\(jobName)"
         ]
+
+        // Some drivers keep their PPD default unless we also set their own
+        // duplex option alongside the standard IPP sides attribute.
+        if let duplexOption = ppdDuplexOption(
+            for: configuration.printerName,
+            duplex: configuration.duplex
+        ) {
+            arguments += ["-o", duplexOption]
+        }
+
+        arguments.append(job.fileURL.path)
+        process.arguments = arguments
 
         let outputPipe = Pipe()
         let errorPipe = Pipe()
@@ -424,6 +435,83 @@ enum PrintService {
             message: output,
             pageCount: job.pageCount
         )
+    }
+
+    private static func ppdDuplexOption(
+        for printerName: String,
+        duplex: DuplexOption
+    ) -> String? {
+        let executableURL = URL(fileURLWithPath: "/usr/bin/lpoptions")
+        guard FileManager.default.isExecutableFile(atPath: executableURL.path) else {
+            return nil
+        }
+
+        let process = Process()
+        process.executableURL = executableURL
+        process.arguments = ["-p", printerName, "-l"]
+
+        let outputPipe = Pipe()
+        process.standardOutput = outputPipe
+        process.standardError = FileHandle.nullDevice
+
+        do {
+            try process.run()
+        } catch {
+            return nil
+        }
+
+        let data = outputPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { return nil }
+
+        return ppdDuplexOption(in: String(decoding: data, as: UTF8.self), duplex: duplex)
+    }
+
+    /// Maps the selected mode to a key=value pair advertised by lpoptions -l.
+    static func ppdDuplexOption(in output: String, duplex: DuplexOption) -> String? {
+        var standardOption: String?
+        for line in output.split(whereSeparator: \.isNewline) {
+            guard let colonIndex = line.firstIndex(of: ":") else { continue }
+            let optionName = line[..<colonIndex].prefix { $0 != "/" }
+                .trimmingCharacters(in: .whitespaces)
+            let key = optionName.lowercased()
+            guard key == "duplex" || key == "cnduplex" else { continue }
+
+            let values = line[line.index(after: colonIndex)...]
+                .split(whereSeparator: \.isWhitespace)
+                .map { $0.hasPrefix("*") ? $0.dropFirst() : $0 }
+
+            // Canon iR C3330L advertises "CNDuplex/Print Style: None *DuplexFront".
+            // Prefer the driver's own setting if both keys are listed.
+            if key == "cnduplex" {
+                let value = duplex == .simplex ? "none" : "duplexfront"
+                if let match = values.first(where: { $0.lowercased() == value }) {
+                    return "\(optionName)=\(match)"
+                }
+                continue
+            }
+
+            let preferredValues: [String]
+            switch duplex {
+            case .simplex:
+                preferredValues = [
+                    "none", "off", "noduplex", "simplex", "one-sided", "onesided", "1-sided"
+                ]
+            case .duplex:
+                preferredValues = [
+                    "duplexnotumble", "duplexlongedge", "long-edge", "longedge", "duplex"
+                ]
+            }
+
+            for preferred in preferredValues {
+                if let match = values.first(where: { $0.lowercased() == preferred }) {
+                    standardOption = "\(optionName)=\(match)"
+                    break
+                }
+            }
+        }
+
+        return standardOption
     }
 
     private static func extractJobID(from output: String) -> String? {

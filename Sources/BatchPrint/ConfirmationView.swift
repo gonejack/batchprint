@@ -112,6 +112,11 @@ struct ConfirmationView: View {
                     value: model.duplex.longTitle
                 )
                 SummaryTile(
+                    symbol: model.orientation.symbolName,
+                    label: L10n.text("Orientation"),
+                    value: model.orientation.longTitle
+                )
+                SummaryTile(
                     symbol: model.colorMode.symbolName,
                     label: L10n.text("Color"),
                     value: model.colorMode.longTitle
