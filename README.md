@@ -41,7 +41,7 @@
 ## Download and install
 
 1. Open the [latest release](https://github.com/gonejack/batchprint/releases/latest).
-2. Download the `.zip` file (for example, `BatchPrint-1.0.1.zip`).
+2. Download the `.zip` file (for example, `BatchPrint-1.0.2.zip`).
 3. Unzip it, then drag `BatchPrint.app` into your **Applications** folder.
 4. Open BatchPrint from Applications. If macOS shows a security warning, see the next section.
 
